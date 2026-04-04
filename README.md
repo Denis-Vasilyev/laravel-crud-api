@@ -1,93 +1,249 @@
-# laravel-crud-api
+# Laravel Docker Examples Project
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Project Structure](#project-structure)
+  - [Directory Structure](#directory-structure)
+  - [Development Environment](#development-environment)
+  - [Production Environment](#production-environment)
+- [Getting Started](#getting-started)
+  - [Clone the Repository](#clone-the-repository)
+  - [Setting Up the Development Environment](#setting-up-the-development-environment)
+- [Usage](#usage)
+- [Production Environment](#production-environment-1)
+  - [Building and Running the Production Environment](#building-and-running-the-production-environment)
+- [Technical Details](#technical-details)
+- [Contributing](#contributing)
+  - [How to Contribute](#how-to-contribute)
+- [License](#license)
 
 
+## Overview
 
-## Getting started
+The **Laravel Docker Examples Project** offers practical and modular examples for Laravel developers to create efficient Docker environments for development and production. This project demonstrates modern Docker best practices, including multi-stage builds, modular configurations, and environment-specific customization. It is designed to be educational, flexible, and extendable, providing a solid foundation for Dockerizing Laravel applications.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Project Structure
 
-## Add your files
+The project is organized as a typical Laravel application, with the addition of a `docker` directory containing the Docker configurations and scripts. These are separated by environments and services. There are two main Docker Compose projects in the root directory:
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- **compose.dev.yaml**: Orchestrates the development environment.
+- **compose.prod.yaml**: Orchestrates the production environment.
+
+### Directory Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/denis-vasilyev/laravel-crud-api.git
-git branch -M main
-git push -uf origin main
+project-root/ 
+├── app/ # Laravel app folder
+├── ...  # Other Laravel files and directories 
+├── docker/ 
+│   ├── common/ # Shared configurations
+│   ├── development/ # Development-specific configurations 
+│   ├── production/ # Production-specific configurations
+├── compose.dev.yaml # Docker Compose for development 
+├── compose.prod.yaml # Docker Compose for production 
+└── .env.example # Example environment configuration
 ```
 
-## Integrate with your tools
+This modular structure ensures shared logic between environments while allowing environment-specific customizations.
 
-* [Set up project integrations](https://gitlab.com/denis-vasilyev/laravel-crud-api/-/settings/integrations)
 
-## Collaborate with your team
+### Production Environment
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+The production environment is configured using the `compose.prod.yaml` file. It is optimized for performance and security, using multi-stage builds and runtime-only dependencies. It uses a shared PHP-FPM multi-stage build with the target `production`.
 
-## Test and Deploy
+- **Optimized Images**: Multi-stage builds ensure minimal image size and enhanced security.
+- **Pre-Built Assets**: Assets are compiled during the build process, ensuring the container is ready to serve content immediately upon deployment.
+- **Health Checks**: Built-in health checks monitor service statuses and ensure smooth operation.
+- **Security Best Practices**: Minimizes the attack surface by excluding unnecessary packages and users.
+- **Docker Compose for Production**: Tailored for deploying Laravel applications with Nginx, PHP-FPM, Redis, and PostgreSQL.
 
-Use the built-in continuous integration in GitLab.
+This environment is designed for easy deployment to any Docker-compatible hosting platform.
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
 
-***
+### Development Environment
 
-# Editing this README
+The development environment is configured using the `compose.dev.yaml` file and is built on top of the production version. This ensures the development environment is as close to production as possible while still supporting tools like Xdebug and writable permissions.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Key features include:
+- **Close Parity with Production**: Mirrors the production environment to minimize deployment issues.
+- **Development Tools**: Includes Xdebug for debugging and writable permissions for mounted volumes.
+- **Hot Reloading**: Volume mounts enable real-time updates to the codebase without rebuilding containers.
+- **Services**: PHP-FPM, Nginx, Redis, PostgreSQL, and Node.js (via NVM).
+- **Custom Dockerfiles**: Extends shared configurations to include development-specific tools.
 
-## Suggestions for a good README
+To set up the development environment, follow the steps in the **Getting Started** section.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
 
-## Name
-Choose a self-explaining name for your project.
+## Getting Started
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Follow these steps to set up and run the Laravel Docker Examples Project:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Prerequisites
+Ensure you have Docker and Docker Compose installed. You can verify by running:
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+```bash
+docker --version
+docker compose version
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+If these commands do not return the versions, install Docker and Docker Compose using the official documentation: [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/).
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/rw4lll/laravel-docker-examples.git
+cd laravel-docker-examples
+```
+
+### Setting Up the Development Environment
+
+1. Copy the .env.example file to .env and adjust any necessary environment variables:
+
+```bash
+cp .env.example .env
+```
+
+Hint: adjust the `UID` and `GID` variables in the `.env` file to match your user ID and group ID. You can find these by running `id -u` and `id -g` in the terminal.
+
+2. Start the Docker Compose Services:
+
+```bash
+docker compose -f compose.dev.yaml up -d
+```
+
+3. Install Laravel Dependencies:
+
+```bash
+docker compose -f compose.dev.yaml exec workspace bash
+composer install
+npm install
+npm run dev
+```
+
+4. Run Migrations:
+
+```bash
+docker compose -f compose.dev.yaml exec workspace php artisan migrate
+```
+
+5. Access the Application:
+
+Open your browser and navigate to [http://localhost](http://localhost).
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Here are some common commands and tips for using the development environment:
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Accessing the Workspace Container
+
+The workspace sidecar container includes Composer, Node.js, NPM, and other tools necessary for Laravel development (e.g. assets building).
+
+```bash
+docker compose -f compose.dev.yaml exec workspace bash
+```
+
+### Run Artisan Commands:
+
+```bash
+docker compose -f compose.dev.yaml exec workspace php artisan migrate
+```
+
+### Rebuild Containers:
+
+```bash
+docker compose -f compose.dev.yaml up -d --build
+```
+
+### Stop Containers:
+
+```bash
+docker compose -f compose.dev.yaml down
+```
+
+### View Logs:
+
+```bash
+docker compose -f compose.dev.yaml logs -f
+```
+
+For specific services, you can use:
+
+```bash
+docker compose -f compose.dev.yaml logs -f web
+```
+
+## Production Environment
+
+The production environment is designed with security and efficiency in mind:
+
+- **Optimized Docker Images**: Uses multi-stage builds to minimize the final image size, reducing the attack surface.
+- **Environment Variables Management**: Sensitive data such as passwords and API keys are managed carefully to prevent exposure.
+- **User Permissions**: Containers run under non-root users where possible to follow the principle of least privilege.
+- **Health Checks**: Implemented to monitor the status of services and ensure they are functioning correctly.
+- **HTTPS Setup**: While not included in this example, it's recommended to configure SSL certificates and use HTTPS in a production environment.
+
+
+### Deploying
+
+The production image can be deployed to any Docker-compatible hosting environment, such as AWS ECS, Kubernetes, or a traditional VPS.
+
+## Technical Details
+
+- **PHP**: Version **8.5 FPM** is used for optimal performance in both development and production environments.
+- **Node.js**: Version **22.x** is used in the development environment for building frontend assets with Vite.
+- **PostgreSQL**: Version **16** is used as the database in the examples, but you can adjust the configuration to use MySQL if preferred.
+- **Redis**: Used for caching and session management, integrated into both development and production environments.
+- **Nginx**: Used as the web server to serve the Laravel application and handle HTTP requests.
+- **Docker Compose**: Orchestrates the services, simplifying the process of starting and stopping the environment.
+- **Health Checks**: Implemented in the Docker Compose configurations and Laravel application to ensure all services are operational.
+
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Contributions are welcome! Whether you find a bug, have an idea for improvement, or want to add a new feature, your input is valuable.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### How to Contribute
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+1. **Fork the Repository:**
+
+   Click the "Fork" button at the top right of this page to create your own copy of the repository.
+
+2. **Clone Your Fork:**
+
+```bash
+    git clone https://github.com/your-user-name/laravel-docker-examples.git
+    cd laravel-docker-examples
+```
+
+3. Create a Branch:
+
+```bash
+    git checkout -b your-feature-branch
+```
+
+4. Make Your Changes.
+
+    Implement your changes or additions.
+
+5. Commit Your Changes:
+
+```bash
+git commit -m "Description of changes"
+```
+
+6. Push to Your Fork:
+
+```bash
+    git push origin feature-branch
+```
+
+7. Submit a Pull Request:
+    - Go to the original repository.
+    - Click on "Pull Requests" and then "New Pull Request."
+    - Select your fork and branch, and submit your pull request.
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This project is licensed under the MIT License. See the LICENSE file for more details.
